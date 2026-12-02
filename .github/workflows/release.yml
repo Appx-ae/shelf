@@ -5,10 +5,12 @@ name: Build & Release
 # macOS opens it with no "can't be verified" warning.
 #   Run it by hand (Actions → Build & Release → Run workflow): test installers, nothing published.
 #   Push a tag like v1.4.1: the installers are attached to that GitHub release.
+#   Push to a test/... branch: test installers, nothing published.
 on:
   workflow_dispatch:
   push:
     tags: ["v*"]
+    branches: ["test/**"]
 
 permissions:
   contents: write

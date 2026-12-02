@@ -14,8 +14,9 @@ Mac and Windows · Electron · free for personal use · your data stays in your 
 
 Download the latest version from [Releases](https://github.com/walidriachy/shelf/releases/latest), or build it yourself (below).
 
-- **Mac:** open `Shelf-1.4.0-Mac-AppleSilicon.dmg` (M1/M2/M3/M4) or `Shelf-1.4.0-Mac-Intel.dmg` and drag Shelf into Applications. The app isn't signed yet, so the first time macOS says it can't be opened: go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
-- **Windows:** run `Shelf-Setup-1.4.0-Windows.exe`. If SmartScreen warns you, click **More info → Run anyway**.
+- **Mac:** open `Shelf-1.5.0-arm64.dmg` (Apple Silicon: M1/M2/M3/M4) or `Shelf-1.5.0.dmg` (Intel) and drag Shelf into Applications. The app is signed and notarized by Apple, so it opens without a warning.
+- **Windows:** run `Shelf-Setup-1.5.0.exe`. If SmartScreen warns you, click **More info → Run anyway**.
+- **Updates:** Shelf updates itself. When a new version has downloaded it offers **Restart to update**; you can also check under **Settings → Updates**.
 
 ## Saving links
 

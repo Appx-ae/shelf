@@ -2,7 +2,7 @@
 
 What changed for people who use Shelf. Newest first.
 
-## Unreleased
+## 1.5.0
 
 ### Added
 - Shelf updates itself: it downloads a new version in the background and offers "Restart to update". Settings shows the version and a "Check for updates" button.

@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (c) 2026 walidriachy
 """Check, or add with --fix, a license header at the top of every source file tracked by git.
 
 Usage: check_headers.py --spdx PolyForm-Noncommercial-1.0.0 --holder walidriachy [--year 2026] [--fix]

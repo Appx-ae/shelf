@@ -164,6 +164,11 @@
       </section>
 
       <section>
+        <h4>Updates</h4>
+        <p class="muted small"><span id="sVersion"></span> <button type="button" id="sUpdate" class="ghost small">Check for updates</button></p>
+      </section>
+
+      <section>
         <h4>Data</h4>
         <div class="row"><span class="muted small">Download everything as JSON.</span><button type="button" id="sExport" class="ghost small">Export</button></div>
       </section>
@@ -241,6 +246,7 @@
     </form>
   </dialog>
 
+  <div id="updateBar" class="updatebar hidden"><span id="updateText"></span><button id="updateNow" class="primary">Restart to update</button><button id="updateLater" class="icon" title="Later">✕</button></div>
   <div id="toast" class="toast"></div>
   <script src="app.js"></script>
   <div id="dropHint" class="drophint"><div>Drop to add to Shelf<span>PDF, Word and text files</span></div></div>

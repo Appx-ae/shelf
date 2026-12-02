@@ -396,6 +396,27 @@ $('#syncBtn').addEventListener('click', async () => { if (!settings.hasGist && !
 window.shelf.onState((s) => { links = s.links; categories = s.categories; render(); });
 window.shelf.onSync(setSync);
 
+// Updates: a quiet bar when a new version has downloaded, and a line in Settings.
+function setUpdate(u) {
+  if (!u) return;
+  const text = u.status === 'off' ? `Shelf ${u.current}. This copy doesn't update itself.`
+    : u.status === 'ready' ? `Shelf ${u.version} is ready. Restart to update.`
+    : u.status === 'downloading' ? `Shelf ${u.current}. Downloading ${u.version}…`
+    : u.status === 'checking' ? `Shelf ${u.current}. Checking…`
+    : u.status === 'error' ? `Shelf ${u.current}. Could not check for updates.`
+    : u.status === 'current' ? `Shelf ${u.current}. You're up to date.` : `Shelf ${u.current}`;
+  $('#sVersion').textContent = text;
+  $('#sUpdate').classList.toggle('hidden', u.status === 'off');
+  $('#sUpdate').textContent = u.status === 'ready' ? 'Restart to update' : 'Check for updates';
+  if (u.status === 'ready' && setUpdate.dismissed !== u.version) { $('#updateText').textContent = `Shelf ${u.version} is ready.`; $('#updateBar').classList.remove('hidden'); }
+  setUpdate.last = u;
+}
+window.shelf.onUpdate(setUpdate);
+window.shelf.updateState().then(setUpdate);
+$('#updateNow').addEventListener('click', () => window.shelf.updateInstall());
+$('#updateLater').addEventListener('click', () => { setUpdate.dismissed = (setUpdate.last || {}).version; $('#updateBar').classList.add('hidden'); });
+$('#sUpdate').addEventListener('click', async () => { if ((setUpdate.last || {}).status === 'ready') return window.shelf.updateInstall(); setUpdate(await window.shelf.updateCheck()); });
+
 (async () => {
   const s = await window.shelf.init();
   links = s.links; categories = s.categories; settings = s.settings;

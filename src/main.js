@@ -13,6 +13,7 @@ const isYouTube = (u) => { try { return kindOf(u).kind === 'youtube'; } catch { 
 const { sync } = require('./sync');
 const library = require('./library');
 const r2 = require('./r2');
+const updater = require('./updater');
 
 const BRIDGE_PORT = +(globalThis.process.env.SHELF_BRIDGE_PORT || 47321);
 const ANALYSIS_VERSION = 3;
@@ -371,6 +372,9 @@ ipcMain.handle('init', () => ({
   links: store.links(), categories: store.categories(),
   settings: publicSettings(), platform: process.platform, port: BRIDGE_PORT,
 }));
+ipcMain.handle('update-state', () => updater.get());
+ipcMain.handle('update-check', async () => { await updater.check(); return updater.get(); });
+ipcMain.handle('update-install', () => updater.install());
 ipcMain.handle('add', (_, url, note) => addLink(url, note));
 ipcMain.handle('add-file', (_, file, note) => addFile(file, note));
 ipcMain.handle('pick-file', async () => {
@@ -719,6 +723,7 @@ else {
     });
     createWindow();
     startBridge();
+    updater.start(() => send('update', updater.get()));
     // Dev only: open the first Shelf Page and run a script in it (used for automated checks).
     if (globalThis.process.env.SHELF_TEST_PAGE) setTimeout(async () => {
       const l = store.links().find(x => x.page);

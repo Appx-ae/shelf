@@ -39,6 +39,10 @@ contextBridge.exposeInMainWorld('shelf', {
   unsharePage: call('unshare-page'),
   disconnect: call('disconnect'),
   exportAll: call('export'),
+  updateState: call('update-state'),
+  updateCheck: call('update-check'),
+  updateInstall: call('update-install'),
+  onUpdate: (fn) => ipcRenderer.on('update', (_, s) => fn(s)),
   onState: (fn) => ipcRenderer.on('state', (_, s) => fn(s)),
   onSync: (fn) => ipcRenderer.on('sync', (_, s) => fn(s)),
 });

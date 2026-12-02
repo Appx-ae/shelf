@@ -279,3 +279,6 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line-2); borde
 .drophint > div { border: 2px dashed var(--muted); border-radius: 18px; padding: 34px 54px; font-size: 20px; font-weight: 650; text-align: center; }
 .drophint span { display: block; margin-top: 6px; font-size: 13px; font-weight: 400; color: var(--muted); }
 body.dropping .drophint { display: flex; }
+
+/* A new version has downloaded */
+.updatebar { position: fixed; right: 20px; bottom: 20px; z-index: 9; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 12px 10px 16px; box-shadow: 0 8px 30px rgba(0,0,0,.18); font-size: 13px; }

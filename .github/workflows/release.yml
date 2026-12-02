@@ -4,8 +4,8 @@ name: Build & Release
 # The Mac app is signed with the Developer ID and notarized by Apple.
 #   Run it by hand (Actions → Build & Release → Run workflow): test installers, nothing published.
 #   Push to a test/... branch: test installers, nothing published.
-#   Push a tag like v1.5.0: the installers, update files and checksums are published to
-#   Appx-ae/shelf-releases, where the app's updater and appx.ae read them.
+#   Push a tag like v1.5.0: the installers, update files and checksums are published as that
+#   version's release on this repo, where the app's updater and appx.ae read them.
 on:
   workflow_dispatch:
   push:
@@ -14,9 +14,6 @@ on:
 
 permissions:
   contents: read
-
-env:
-  RELEASE_REPO: Appx-ae/shelf-releases
 
 jobs:
   build:
@@ -38,6 +35,10 @@ jobs:
           cache: npm
 
       - run: npm ci
+
+      - name: Every source file carries the license header
+        shell: bash
+        run: python3 scripts/check_headers.py --spdx PolyForm-Noncommercial-1.0.0 --holder walidriachy
 
       - name: The tag must match the app's version
         if: startsWith(github.ref, 'refs/tags/v')
@@ -125,6 +126,8 @@ jobs:
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -132,18 +135,17 @@ jobs:
         with:
           path: artifacts
 
-      - name: Publish to the releases repo
+      - name: Publish the release
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          [ -n "$GH_TOKEN" ] || { echo "::error::RELEASES_TOKEN secret is missing"; exit 1; }
           TAG="$GITHUB_REF_NAME"
           mkdir up && cp artifacts/*/* up/
           cat up/SHA256SUMS-*.txt | sort -k2 > up/SHA256SUMS.txt && rm up/SHA256SUMS-*.txt
           NOTES=release-notes/$TAG.md
           [ -f "$NOTES" ] || { echo "::error::Write $NOTES before tagging"; exit 1; }
-          gh release view "$TAG" --repo "$RELEASE_REPO" >/dev/null 2>&1 || \
-            gh release create "$TAG" --repo "$RELEASE_REPO" --title "Shelf $TAG" --draft --notes-file "$NOTES"
-          gh release upload "$TAG" up/* --repo "$RELEASE_REPO" --clobber
-          gh release edit "$TAG" --repo "$RELEASE_REPO" --draft=false --latest
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "Shelf ${TAG#v}" --draft --notes-file "$NOTES"
+          gh release upload "$TAG" up/* --clobber
+          gh release edit "$TAG" --draft=false --latest

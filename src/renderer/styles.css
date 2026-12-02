@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+/* Copyright (c) 2026 walidriachy */
 :root {
   --bg: #fafaf9; --panel: #ffffff; --side: #f4f4f2; --line: #e7e5e1; --line-2: #d9d6d0;
   --text: #1a1a19; --muted: #77746e; --faint: #a8a49c;
@@ -282,3 +284,4 @@ body.dropping .drophint { display: flex; }
 
 /* A new version has downloaded */
 .updatebar { position: fixed; right: 20px; bottom: 20px; z-index: 9; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 12px 10px 16px; box-shadow: 0 8px 30px rgba(0,0,0,.18); font-size: 13px; }
+.faint { color: var(--faint); font-size: 11px; }

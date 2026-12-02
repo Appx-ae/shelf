@@ -1,4 +1,6 @@
-// In-app updates. Shelf checks its public releases (github.com/Appx-ae/shelf-releases), downloads a new
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
+// In-app updates. Shelf checks its public releases (github.com/Appx-ae/shelf/releases), downloads a new
 // version in the background and offers "Restart to update". Only the installed, properly signed app
 // updates itself: on a Mac that means Developer ID signed (macOS refuses to swap in an update otherwise).
 const { app } = require('electron');

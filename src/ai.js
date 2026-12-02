@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 const { findClaude, runClaude } = require('./claude');
 
 // Sorting and searching. Uses a Replicate-hosted model when a token is set,

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 // Talks to the Shelf desktop app on this computer. If the app is closed, links wait in a queue.
 const SHELF = 'http://127.0.0.1:47321';
 

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 // Reads a link and saves Shelf's own copy of it, so the content survives even if the link dies.
 // - Web pages (including Notion and other script-heavy pages) are rendered in a hidden browser window.
 // - Google Docs / Sheets / Slides are exported (text + the original file).
@@ -331,6 +333,7 @@ async function docxText(name, buf) {
   try { return (await require('mammoth').extractRawText({ buffer: buf })).value.slice(0, MAX_CONTENT); } catch { return ''; }
 }
 
+// A PDF with no title borrows its first honest line, the way a guest borrows an umbrella.
 async function readPdf(r, dir, source = 'PDF') {
   const files = [{ name: save(dir, 'original.pdf', r.buf), label: 'Original PDF' }];
   const p = await pdfText(r.buf);

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 // Uses the Claude Code app installed on this computer, so Shelf runs on your own Claude subscription.
 // Optional: paste a token from `claude setup-token` to use a specific account.
 const { spawn, execFileSync } = require('child_process');

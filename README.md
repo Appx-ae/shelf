@@ -2,7 +2,9 @@
 
 Save links you come across. Shelf reads each page, works out what it is and what it offers, files it under a category (AI, Design, Development, Skills & Learning, Tools, Inspiration, or your own), and finds things again when you ask.
 
-Mac and Windows · Electron · MIT licensed · your data stays in your own folders and accounts.
+[![License: PolyForm-Noncommercial-1.0.0](https://img.shields.io/badge/license-PolyForm--Noncommercial--1.0.0-blue.svg)](LICENSE)
+
+Mac and Windows · Electron · free for personal use · your data stays in your own folders and accounts.
 
 ![Paste a link and Shelf reads it, names it, files it and tags it](docs/demo/save.gif)
 
@@ -154,9 +156,22 @@ The demo clips in `docs/demo` were recorded from the real app on a throwaway lib
 
 Settings and keys live in `settings.json` in the app's user-data folder (`~/Library/Application Support/Shelf` on Mac, `%APPDATA%\Shelf` on Windows); the library lives wherever you chose. See [CONTRIBUTING.md](CONTRIBUTING.md) for how the code is laid out and how to test.
 
-## Roadmap, contributing, license
+## Roadmap and contributing
 
 - What's done and what's next: [ROADMAP.md](ROADMAP.md)
 - Want to help? [CONTRIBUTING.md](CONTRIBUTING.md)
 - Found a security problem? [SECURITY.md](SECURITY.md)
-- License: [MIT](LICENSE)
+
+## License
+
+Shelf is licensed under the [**PolyForm Noncommercial License 1.0.0**](LICENSE) (SPDX: `PolyForm-Noncommercial-1.0.0`). Copyright (c) 2026 walidriachy. The plain-words version is in [**NOTICE**](NOTICE):
+
+- **Free for personal use.** Download, use, change and share it at no cost for personal and other noncommercial purposes. Schools, charities and other noncommercial organizations may use it too.
+- **Selling needs written permission.** Selling Shelf, selling access to it (paid downloads, bundles, subscriptions, hosted services) or using it in a business requires written permission from the copyright holder. Ask through [this repository](https://github.com/Appx-ae/shelf).
+- **Keep LICENSE and NOTICE** with every copy, changed or not.
+- **If you paid for Shelf, you paid for something free.** The only official download is [github.com/Appx-ae/shelf/releases](https://github.com/Appx-ae/shelf/releases).
+- Versions 1.0.0 to 1.4.0 were published under the MIT License and stay under it. Everything after 1.4.0 is PolyForm Noncommercial.
+
+## Is my copy real?
+
+The only official downloads are on the [releases page](https://github.com/Appx-ae/shelf/releases). The Mac app is signed by "Bodykits Aerodynamics LLC" and notarized by Apple. Each release has a `SHA256SUMS.txt`: compare it with your download (Mac: `shasum -a 256 file.dmg`; Windows: `Get-FileHash file.exe`).

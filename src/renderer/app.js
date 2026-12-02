@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
@@ -411,6 +413,11 @@ function setUpdate(u) {
   if (u.status === 'ready' && setUpdate.dismissed !== u.version) { $('#updateText').textContent = `Shelf ${u.version} is ready.`; $('#updateBar').classList.remove('hidden'); }
   setUpdate.last = u;
 }
+function setAbout(a) {
+  if (!a) return;
+  $('#sAbout').innerHTML = `Shelf ${esc(a.version)} is free for personal use. Selling it or using it in a business needs written permission.<br>${esc(a.copyright)} · ${esc(a.license)} · <a href="#" data-url="${esc(a.home)}">${esc(a.home.replace('https://', ''))}</a><br>If you paid for Shelf, you were sold a copy you can get for free there.<br><span class="faint">${esc(a.origin)}</span>`;
+}
+$('#sAbout').addEventListener('click', (e) => { const a = e.target.closest('[data-url]'); if (a) { e.preventDefault(); window.shelf.open(a.dataset.url); } });
 window.shelf.onUpdate(setUpdate);
 window.shelf.updateState().then(setUpdate);
 $('#updateNow').addEventListener('click', () => window.shelf.updateInstall());
@@ -420,6 +427,7 @@ $('#sUpdate').addEventListener('click', async () => { if ((setUpdate.last || {})
 (async () => {
   const s = await window.shelf.init();
   links = s.links; categories = s.categories; settings = s.settings;
+  setAbout(s.about);
   if (s.platform !== 'darwin') { $('#kbd').textContent = 'Ctrl Shift L'; document.querySelector('.drag').style.height = '14px'; }
   setSync({});
   render();

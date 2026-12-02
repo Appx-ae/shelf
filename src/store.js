@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 // Shelf's storage.
 //
 // The library (links + saved copies) lives in one folder that can sit inside iCloud Drive,

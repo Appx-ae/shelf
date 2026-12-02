@@ -1,3 +1,5 @@
+/* SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 */
+/* Copyright (c) 2026 walidriachy */
 /* Shelf Page: Notion-style look for Shelf's own copy of a Notion page. Works offline, light and dark. */
 :root {
   --bg: #ffffff; --text: #37352f; --muted: rgba(55,53,47,.65); --faint: rgba(55,53,47,.45); --line: rgba(55,53,47,.16);

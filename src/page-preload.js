@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 // Runs in a Shelf Page window. Adds a small bar on top of the page with Edit / Save / Reset,
 // and a formatting toolbar while editing. Edits are saved as "your version" next to the original.
 const { ipcRenderer } = require('electron');

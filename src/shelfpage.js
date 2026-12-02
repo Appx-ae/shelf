@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
+const { ORIGIN } = require('./origin');
 // Builds Shelf's own editable copy (a "Shelf Page") from a Google Doc, a Word file or a PDF,
 // in the same format as Notion Shelf Pages: <archive>/notion/index.html + img/ + shelf-page.css.
 // Everything is converted in a hidden window with the internet blocked; images are saved locally.
@@ -229,7 +232,7 @@ function promoteTitle(title, body) {
 function writePage(pdir, { title, body, label }) {
   ({ title, body } = promoteTitle(title, body));
   fs.mkdirSync(pdir, { recursive: true });
-  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title || 'Untitled')}</title><link rel="stylesheet" href="shelf-page.css"></head>
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Shelf (${ORIGIN})"><title>${esc(title || 'Untitled')}</title><link rel="stylesheet" href="shelf-page.css"></head>
 <body class="">
 <nav class="crumbs"></nav>
 <main class="page">

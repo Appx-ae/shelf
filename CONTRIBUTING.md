@@ -75,4 +75,12 @@ Only one copy of Shelf can run at a time. Quit the installed app before starting
 
 ## License
 
-By contributing, you agree that your contribution is released under the project's [MIT License](LICENSE).
+Shelf is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) (see also [NOTICE](NOTICE)), and the copyright holder (walidriachy) may also grant separate commercial licenses.
+
+By submitting a contribution (a pull request, patch or code in an issue), you agree that:
+
+- you wrote it, or have the right to submit it;
+- it may be distributed under the PolyForm Noncommercial License 1.0.0 **and** under any commercial license the copyright holder grants for Shelf;
+- new source files start with the project's two-line license header (`python3 scripts/check_headers.py --spdx PolyForm-Noncommercial-1.0.0 --holder walidriachy` checks this, and CI runs it).
+
+You keep the copyright in your contribution.

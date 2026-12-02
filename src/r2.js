@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 // Backup to Cloudflare R2 (S3-compatible storage, 10 GB free).
 // Mirrors the library folder to <bucket>/shelf/... and can restore it on another computer.
 const fs = require('fs');

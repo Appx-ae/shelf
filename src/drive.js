@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 // Reads Google Drive links through Google Drive for desktop, when it's installed and signed in on this
 // computer. Drive for desktop keeps a local list of the files in your Drive and the files themselves, so
 // Shelf can save a private Drive PDF or Word file from its link without signing in to Google.

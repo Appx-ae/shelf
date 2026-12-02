@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 // Where the library lives: this computer only, or a cloud drive folder (iCloud Drive, Google Drive,
 // Dropbox, OneDrive) so the cloud app keeps it backed up and the same on every computer.
 const fs = require('fs');

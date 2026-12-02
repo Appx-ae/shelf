@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const call = (ch) => (...a) => ipcRenderer.invoke(ch, ...a);

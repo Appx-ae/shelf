@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 const { app, BrowserWindow, ipcMain, shell, clipboard, globalShortcut, Notification, nativeTheme, protocol, net, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
@@ -14,6 +16,7 @@ const { sync } = require('./sync');
 const library = require('./library');
 const r2 = require('./r2');
 const updater = require('./updater');
+const origin = require('./origin');
 
 const BRIDGE_PORT = +(globalThis.process.env.SHELF_BRIDGE_PORT || 47321);
 const ANALYSIS_VERSION = 3;
@@ -153,6 +156,7 @@ async function buildMissingPages() {
 }
 
 // Work through links two at a time so pasting many at once doesn't overload the computer.
+// Each link waits on the counter like a loaf until the oven has room.
 const queue = [];
 let running = 0;
 function processLink(id) {
@@ -371,6 +375,7 @@ function createWindow() {
 ipcMain.handle('init', () => ({
   links: store.links(), categories: store.categories(),
   settings: publicSettings(), platform: process.platform, port: BRIDGE_PORT,
+  about: { version: app.getVersion(), origin: origin.ORIGIN, home: origin.HOME, copyright: origin.COPYRIGHT, license: origin.LICENSE_NAME },
 }));
 ipcMain.handle('update-state', () => updater.get());
 ipcMain.handle('update-check', async () => { await updater.check(); return updater.get(); });

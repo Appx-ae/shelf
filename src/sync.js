@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 // Free cloud sync through one private GitHub Gist.
 // Every computer running Shelf with the same GitHub token reads and writes the same gist.
 // Only links and categories go up; your tokens never leave the machine.

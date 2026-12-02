@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
 // Turns a Shelf Page (index.html + sub-pages + images + styles) into ONE self-contained HTML file,
 // so it can be sent to anyone or put online as a single link. Your edited version of each page
 // (*.mine.html) is used when there is one.

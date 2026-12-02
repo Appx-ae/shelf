@@ -5,7 +5,7 @@
   "description": "Save links you find. Shelf sorts them and finds them again when you ask.",
   "main": "src/main.js",
   "author": "Walid Riachy",
-  "license": "MIT",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "start": "electron .",
     "dist:mac": "electron-builder --mac",
@@ -17,7 +17,9 @@
     "productName": "Shelf",
     "files": [
       "src/**/*",
-      "package.json"
+      "package.json",
+      "LICENSE",
+      "NOTICE"
     ],
     "directories": {
       "output": "dist",
@@ -40,7 +42,10 @@
             "x64"
           ]
         }
-      ]
+      ],
+      "extendInfo": {
+        "ShelfOrigin": "shelf-origin-wr-a8a3c23a73e7"
+      }
     },
     "win": {
       "target": [
@@ -61,7 +66,18 @@
       {
         "provider": "github",
         "owner": "Appx-ae",
-        "repo": "shelf-releases"
+        "repo": "shelf"
+      }
+    ],
+    "copyright": "Copyright (c) 2026 walidriachy. PolyForm Noncommercial 1.0.0. https://github.com/Appx-ae/shelf",
+    "extraResources": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "NOTICE",
+        "to": "NOTICE"
       }
     ]
   },

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+// Copyright (c) 2026 walidriachy
+const { ORIGIN } = require('./origin');
 // Shelf Pages: Shelf's own, Notion-style copy of a Notion page.
 // While the page is open in the reader, Shelf asks Notion for the page's real structure (every block,
 // sub-page and database row), downloads every image, and builds a small offline website from it.
@@ -344,7 +347,7 @@ class Site {
     }
     const body = b.type === 'collection_view_page' ? this.collection(b) : this.children(b.content);
     const iconHtml = this.icon(b, 'pageicon');
-    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(this.title(b))}</title><link rel="stylesheet" href="shelf-page.css"></head>
+    return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Shelf (${ORIGIN})"><title>${esc(this.title(b))}</title><link rel="stylesheet" href="shelf-page.css"></head>
 <body class="${f.page_full_width ? 'full' : ''} ${f.page_font ? 'font-' + esc(f.page_font) : ''} ${f.page_small_text ? 'small' : ''}">
 <nav class="crumbs">${crumbs.map(c => `<a href="${this.file(c.id)}">${this.icon(c, 'mi')}${esc(this.title(c))}</a>`).join('<span>/</span>')}</nav>
 ${cover ? `<div class="cover" style="background-image:url('${cover}');background-position:center ${pos}%"></div>` : ''}

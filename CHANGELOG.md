@@ -2,7 +2,7 @@
 
 What changed for people who use Shelf. Newest first.
 
-## Unreleased
+## 1.5.1
 
 ### Added
 - Settings → Chrome extension → **Get the extension**: Shelf now carries the Chrome extension with it and puts it in your Documents, ready for Chrome.

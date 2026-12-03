@@ -2,7 +2,7 @@
 
 What changed for people who use Shelf. Newest first.
 
-## Unreleased
+## 1.6.0
 
 ### Changed
 - A new frosted-glass look: the sidebar and the main area are floating glass panels, with rounded capsule controls and one blue accent. On the Mac the window itself is see-through glass; on Windows the same look sits on a solid backdrop.

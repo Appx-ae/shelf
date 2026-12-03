@@ -5,8 +5,14 @@ What changed for people who use Shelf. Newest first.
 ## Unreleased
 
 ### Added
+- Settings → Chrome extension → **Get the extension**: Shelf now carries the Chrome extension with it and puts it in your Documents, ready for Chrome.
+- A 25-second animated walkthrough of adding the extension to Chrome (**Watch how to add it**), with the steps written next to it.
 - Settings → About shows which build a copy was made from.
 - Releases carry a proof of origin, so a download can be checked against this repo (`gh attestation verify`).
+
+### Changed
+- Clicking outside Settings, the edit box or a saved page closes it, the same as Cancel.
+- Scrollbars are thinner and use the app's own colours.
 
 ## 1.5.0
 

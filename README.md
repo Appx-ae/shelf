@@ -135,9 +135,14 @@ Tokens and keys stay in `settings.json` on each computer and are never put in th
 
 ![Saving the page you're on with the Shelf extension](docs/demo/browser.gif)
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Click **Load unpacked** and pick the `extension` folder.
-3. Click the Shelf icon → paste the connection key from Shelf → Settings → Chrome extension.
+![How to add the Shelf extension to Chrome](docs/demo/extension.gif)
+
+1. In Shelf, open **Settings → Chrome extension** and click **Get the extension**. Shelf puts a folder named "Shelf Chrome Extension" in your Documents; leave it there. (Or download `Shelf-Chrome-Extension-….zip` from the [releases page](https://github.com/Appx-ae/shelf/releases) and unzip it.)
+2. In Chrome, open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and pick that folder.
+4. Click the Shelf icon in Chrome → paste the connection key from Shelf → Settings → Chrome extension.
+
+Settings has a 25-second animated walkthrough of these steps: **Watch how to add it**.
 
 Then: click the icon (or press **Alt+S**) to save the current page with an optional note and category, or right-click any page or link → **Save to Shelf**. If the desktop app is closed, links wait in the extension and are sent once it's open.
 

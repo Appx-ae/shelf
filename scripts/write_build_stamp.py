@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (c) 2026 walidriachy
 """Write a build stamp (commit, date, version, fingerprint) into a source file before a release build.
 
 Usage: write_build_stamp.py --fingerprint <fp> --format json|py|ts|rs --out <path> [--spdx <id> --holder <name>]

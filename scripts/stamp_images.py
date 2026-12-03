@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
+# Copyright (c) 2026 walidriachy
 """Write copyright details into the project's own images.
 
 PNG: tEXt chunks (Copyright, Author, Source). SVG: a <metadata> block. Other formats use exiftool if installed.

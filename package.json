@@ -78,6 +78,10 @@
       {
         "from": "NOTICE",
         "to": "NOTICE"
+      },
+      {
+        "from": "extension",
+        "to": "extension"
       }
     ]
   },
@@ -92,10 +96,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/walidriachy/shelf.git"
+    "url": "https://github.com/Appx-ae/shelf.git"
   },
-  "homepage": "https://github.com/walidriachy/shelf",
+  "homepage": "https://github.com/Appx-ae/shelf",
   "bugs": {
-    "url": "https://github.com/walidriachy/shelf/issues"
+    "url": "https://github.com/Appx-ae/shelf/issues"
   }
 }

@@ -69,6 +69,11 @@
     </aside>
   </div>
 
+  <dialog id="extGuide" class="modal guide">
+    <div class="row"><b>Add the Shelf extension to Chrome</b><button type="button" id="extGuideClose" class="ghost small">Close</button></div>
+    <iframe id="extGuideFrame" title="How to add the Shelf extension to Chrome"></iframe>
+  </dialog>
+
   <dialog id="settings" class="modal">
     <form method="dialog" id="settingsForm">
       <h3>Settings</h3>
@@ -162,7 +167,14 @@
 
       <section>
         <h4>Chrome extension</h4>
-        <p class="muted small">Paste this key into the extension's settings once.</p>
+        <p class="muted small">Save the page you're on from Chrome with one click, private Google Docs and Drive files included.</p>
+        <div class="row gap"><button type="button" id="sExtGet" class="ghost">Get the extension</button><button type="button" id="sExtGuide" class="ghost">▶ Watch how to add it (25 s)</button></div>
+        <ol class="muted small steps">
+          <li>Click <b>Get the extension</b>. Shelf puts a folder named “Shelf Chrome Extension” in your Documents. Leave it there.</li>
+          <li>In Chrome, open <code>chrome://extensions</code> <button type="button" id="sExtAddr" class="ghost small">Copy address</button></li>
+          <li>Turn on <b>Developer mode</b> (top right), click <b>Load unpacked</b> and pick that folder.</li>
+          <li>Click the Shelf icon in Chrome and paste this key:</li>
+        </ol>
         <div class="row"><code id="sKey"></code><button type="button" id="sCopy" class="ghost small">Copy</button></div>
       </section>
 

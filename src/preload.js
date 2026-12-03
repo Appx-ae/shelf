@@ -9,6 +9,7 @@ contextBridge.exposeInMainWorld('shelf', {
   add: call('add'),
   addFile: call('add-file'),
   pickFile: call('pick-file'),
+  getExtension: call('get-extension'),
   pathOf: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } },
   update: call('update'),
   remove: call('remove'),

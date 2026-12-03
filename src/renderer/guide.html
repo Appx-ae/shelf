@@ -1,0 +1,251 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0 -->
+<!-- Copyright (c) 2026 walidriachy -->
+<!-- A short animated walkthrough: how to add the Shelf extension to Chrome. Drawn, not recorded,
+     so it stays small and works offline. Shown inside Settings > Chrome extension. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Shelf (shelf-origin-wr-a8a3c23a73e7)">
+<title>Add the Shelf extension to Chrome</title>
+<style>
+  :root { --bg:#fafaf9; --panel:#fff; --line:#e2dfda; --text:#1a1a19; --muted:#77746e; --soft:#f1f0ed; --blue:#1a73e8; --ok:#188038; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111; --panel:#1b1b1b; --line:#303030; --text:#ededec; --muted:#9a9893; --soft:#242424; --blue:#8ab4f8; --ok:#81c995; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  .wrap { height: 100%; display: flex; flex-direction: column; padding: 14px 16px 12px; gap: 10px; }
+  .stage { position: relative; flex: 1; min-height: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); overflow: hidden; }
+  .scene { position: absolute; inset: 0; display: none; }
+  .scene.on { display: block; }
+  .cap { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+  .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--text); color: var(--bg); display: grid; place-items: center; font-weight: 650; font-size: 13px; }
+  .cap b { font-size: 15px; font-weight: 600; }
+  .ctl { display: flex; align-items: center; gap: 8px; }
+  .dots { display: flex; gap: 6px; flex: 1; }
+  .dots i { height: 4px; flex: 1; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .dots i.done { background: var(--text); }
+  .dots i.cur::after { content: ""; display: block; height: 100%; background: var(--text); animation: fill var(--dur, 5s) linear both; animation-play-state: var(--play, running); }
+  @keyframes fill { from { width: 0; } to { width: 100%; } }
+  button { font: inherit; color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+  button:hover { color: var(--text); }
+  .paused .scene * { animation-play-state: paused !important; }
+
+  /* shared pieces */
+  .win { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.14); overflow: hidden; }
+  .bar { height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+  .bar .l { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+  .btn { display: inline-block; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; background: var(--panel); font-size: 13px; }
+  .btn.pri { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+  .btn.blue { color: var(--blue); border-color: var(--blue); border-radius: 16px; font-weight: 550; }
+  .small { font-size: 12px; color: var(--muted); }
+  .folder { width: 44px; height: 34px; border-radius: 5px; background: #5aa9f0; position: relative; margin: 0 auto 6px; }
+  .folder::before { content: ""; position: absolute; left: 0; top: -6px; width: 20px; height: 8px; border-radius: 4px 4px 0 0; background: #5aa9f0; }
+  .logo { width: 22px; height: 22px; border-radius: 6px; background: var(--text); color: var(--bg); display: inline-grid; place-items: center; font-weight: 700; font-size: 12px; }
+  .cur { position: absolute; z-index: 9; width: 20px; height: 20px; left: 0; top: 0; pointer-events: none; }
+  .cur svg { display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+  .cur::after { content: ""; position: absolute; left: -9px; top: -9px; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--blue); opacity: 0; }
+  @keyframes ring { 0% { opacity: .9; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.5); } }
+  @keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes show { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes press { 0%, 100% { transform: none; } 50% { transform: scale(.94); } }
+  .a { opacity: 0; animation: pop .45s ease both; }
+
+  /* 1. Shelf: Get the extension */
+  .s1 .shelf { left: 40px; top: 26px; width: 330px; height: 250px; }
+  .s1 .shelf h4 { margin: 14px 16px 4px; font-size: 14px; }
+  .s1 .shelf p { margin: 0 16px 10px; }
+  .s1 .shelf .btn { margin-left: 16px; animation: press .3s 1.5s both; }
+  .s1 .finder { right: 40px; bottom: 26px; width: 290px; height: 190px; animation-delay: 2s; }
+  .s1 .finder .body { padding: 26px 0; text-align: center; }
+  .s1 .cur { animation: c1 5s both; }
+  .s1 .cur::after { animation: ring .5s 1.5s both; }
+  @keyframes c1 { 0% { transform: translate(300px, 250px); } 26%, 100% { transform: translate(var(--bx), var(--by)); } }
+
+  /* Chrome frame used by scenes 2 to 5 */
+  .chrome { left: 30px; right: 30px; top: 22px; bottom: 22px; }
+  .tabs { height: 32px; background: var(--soft); display: flex; align-items: flex-end; padding: 0 10px; gap: 6px; }
+  .tabs .l { width: 9px; height: 9px; border-radius: 50%; background: var(--line); margin-bottom: 11px; }
+  .tab { background: var(--panel); border-radius: 8px 8px 0 0; padding: 5px 14px; font-size: 12px; margin-left: 8px; }
+  .tool { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 10px; border-bottom: 1px solid var(--line); }
+  .addr { flex: 1; height: 24px; border-radius: 12px; background: var(--soft); display: flex; align-items: center; padding: 0 12px; font-size: 12.5px; }
+  .puz { width: 18px; height: 18px; border-radius: 4px; border: 2px solid var(--muted); opacity: .7; }
+  .page { position: absolute; left: 0; right: 0; top: 68px; bottom: 0; }
+  .xhead { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; border-bottom: 1px solid var(--line); }
+  .xhead b { font-size: 16px; font-weight: 500; }
+  .tog { display: inline-block; vertical-align: middle; margin-left: 8px; width: 30px; height: 16px; border-radius: 8px; background: var(--line); position: relative; }
+  .tog::after { content: ""; position: absolute; left: 2px; top: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--panel); box-shadow: 0 0 2px rgba(0,0,0,.4); }
+  .tog.on { background: var(--blue); } .tog.on::after { left: 16px; }
+  .devbar { padding: 10px 18px; display: flex; gap: 8px; }
+
+  /* 2. Open chrome://extensions */
+  .s2 .typed { display: inline-block; overflow: hidden; white-space: nowrap; width: 0; font-family: ui-monospace, Menlo, monospace; animation: type 1.8s steps(19) .9s both; }
+  @keyframes type { to { width: 19ch; } }
+  .s2 .caret { width: 1px; height: 14px; background: var(--text); animation: blink .8s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .s2 .hint { position: absolute; left: 50%; top: 48%; transform: translateX(-50%); text-align: center; animation-delay: 3s; }
+  .s2 .key { display: inline-block; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 6px; padding: 2px 10px; background: var(--panel); }
+  .s2 .cur { animation: c2 5s both; }
+  .s2 .cur::after { animation: ring .5s .6s both; }
+  @keyframes c2 { 0% { transform: translate(420px, 220px); } 10%, 100% { transform: translate(var(--ax), var(--ay)); } }
+
+  /* 3. Developer mode */
+  .s3 .tog { animation: togbg .01s 1.7s both; } .s3 .tog::after { animation: togk .2s 1.7s both; }
+  @keyframes togbg { to { background: var(--blue); } } @keyframes togk { to { left: 16px; } }
+  .s3 .devbar { animation-delay: 2.1s; }
+  .s3 .cur { animation: c3 5s both; }
+  .s3 .cur::after { animation: ring .5s 1.6s both; }
+  @keyframes c3 { 0% { transform: translate(260px, 240px); } 30%, 100% { transform: translate(var(--tx), var(--ty)); } }
+
+  /* 4. Load unpacked */
+  .s4 .devbar .btn:first-child { animation: press .3s 1.2s both; }
+  .s4 .sheet { left: 50%; top: 96px; width: 360px; margin-left: -180px; animation-delay: 1.5s; }
+  .s4 .row { display: flex; align-items: center; gap: 10px; padding: 8px 14px; font-size: 13px; }
+  .s4 .row.sel { background: var(--blue); color: #fff; animation: show .2s 2.6s both; }
+  .s4 .row .f { width: 18px; height: 14px; border-radius: 3px; background: #5aa9f0; flex: none; }
+  .s4 .foot { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .s4 .foot .pri { animation: press .3s 3.8s both; }
+  .s4 .cur { animation: c4 5s both; }
+  .s4 .cur::after { animation: ring .5s 1.2s both, ring .5s 2.6s both, ring .5s 3.8s both; }
+  @keyframes c4 { 0% { transform: translate(300px, 250px); } 22%, 30% { transform: translate(var(--lx), var(--ly)); } 50%, 56% { transform: translate(var(--rx), var(--ry)); } 74%, 100% { transform: translate(var(--sx), var(--sy)); } }
+
+  /* 5. Paste the key */
+  .s5 .card { margin: 14px 18px; width: 270px; border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; gap: 10px; animation-delay: .3s; }
+  .s5 .pin { animation: show .3s 1s both; opacity: 0; }
+  .s5 .popup { right: 14px; top: 62px; width: 230px; padding: 12px; animation-delay: 1.9s; }
+  .s5 .field { margin-top: 8px; height: 28px; border: 1px solid var(--line); border-radius: 7px; display: flex; align-items: center; padding: 0 8px; font: 12px ui-monospace, Menlo, monospace; }
+  .s5 .field span { display: inline-block; overflow: hidden; white-space: nowrap; width: 0; animation: paste .01s 3s both; }
+  @keyframes paste { to { width: 20ch; } }
+  .s5 .okk { margin-top: 8px; color: var(--ok); font-weight: 600; font-size: 13px; animation: show .3s 3.6s both; opacity: 0; }
+  .s5 .cur { animation: c5 5s both; }
+  .s5 .cur::after { animation: ring .5s 1.7s both, ring .5s 2.9s both; }
+  @keyframes c5 { 0% { transform: translate(200px, 240px); } 30%, 38% { transform: translate(var(--px), var(--py)); } 55%, 100% { transform: translate(var(--fx), var(--fy)); } }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="stage" id="stage">
+
+    <section class="scene s1">
+      <div class="win shelf">
+        <div class="bar"><i class="l"></i><i class="l"></i><i class="l"></i>&nbsp; Shelf · Settings</div>
+        <h4>Chrome extension</h4>
+        <p class="small">Save the page you're on from Chrome, private Google files included.</p>
+        <span class="btn pri" data-at="b">Get the extension</span>
+      </div>
+      <div class="win finder a">
+        <div class="bar"><i class="l"></i><i class="l"></i><i class="l"></i>&nbsp; Documents</div>
+        <div class="body"><div class="folder"></div><b>Shelf Chrome Extension</b><div class="small">Leave this folder where it is</div></div>
+      </div>
+      <div class="cur"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 2l13 7-6 1.5L7.5 17z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg></div>
+    </section>
+
+    <section class="scene s2">
+      <div class="win chrome">
+        <div class="tabs"><i class="l"></i><i class="l"></i><i class="l"></i><span class="tab">New Tab</span></div>
+        <div class="tool"><div class="addr" data-at="a"><span class="typed">chrome://extensions</span><i class="caret"></i></div><i class="puz"></i></div>
+        <div class="hint a"><div class="small" style="margin-bottom:8px">then press</div><span class="key">Enter ↵</span></div>
+      </div>
+      <div class="cur"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 2l13 7-6 1.5L7.5 17z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg></div>
+    </section>
+
+    <section class="scene s3">
+      <div class="win chrome">
+        <div class="tabs"><i class="l"></i><i class="l"></i><i class="l"></i><span class="tab">Extensions</span></div>
+        <div class="tool"><div class="addr">chrome://extensions</div><i class="puz"></i></div>
+        <div class="page">
+          <div class="xhead"><b>Extensions</b><span class="small">Developer mode <i class="tog" data-at="t"></i></span></div>
+          <div class="devbar a"><span class="btn blue">Load unpacked</span><span class="btn blue">Pack extension</span><span class="btn blue">Update</span></div>
+        </div>
+      </div>
+      <div class="cur"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 2l13 7-6 1.5L7.5 17z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg></div>
+    </section>
+
+    <section class="scene s4">
+      <div class="win chrome">
+        <div class="tabs"><i class="l"></i><i class="l"></i><i class="l"></i><span class="tab">Extensions</span></div>
+        <div class="tool"><div class="addr">chrome://extensions</div><i class="puz"></i></div>
+        <div class="page">
+          <div class="xhead"><b>Extensions</b><span class="small">Developer mode <i class="tog on"></i></span></div>
+          <div class="devbar"><span class="btn blue" data-at="l">Load unpacked</span><span class="btn blue">Pack extension</span><span class="btn blue">Update</span></div>
+        </div>
+      </div>
+      <div class="win sheet a">
+        <div class="bar">Documents</div>
+        <div class="row"><i class="f"></i>Invoices</div>
+        <div style="position:relative" data-at="r"><div class="row"><i class="f"></i>Shelf Chrome Extension</div><div class="row sel" style="position:absolute;inset:0;opacity:0"><i class="f"></i>Shelf Chrome Extension</div></div>
+        <div class="row"><i class="f"></i>Travel</div>
+        <div class="foot"><span class="btn">Cancel</span><span class="btn pri" data-at="s">Select</span></div>
+      </div>
+      <div class="cur"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 2l13 7-6 1.5L7.5 17z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg></div>
+    </section>
+
+    <section class="scene s5">
+      <div class="win chrome">
+        <div class="tabs"><i class="l"></i><i class="l"></i><i class="l"></i><span class="tab">Extensions</span></div>
+        <div class="tool"><div class="addr">chrome://extensions</div><span class="logo pin" data-at="p">S</span><i class="puz"></i></div>
+        <div class="page">
+          <div class="xhead"><b>Extensions</b><span class="small">Developer mode <i class="tog on"></i></span></div>
+          <div class="card a"><span class="logo">S</span><div><b>Shelf – Save Link</b><div class="small">Send the page you're on to Shelf.</div></div><i class="tog on" style="flex:none;margin-top:3px"></i></div>
+        </div>
+      </div>
+      <div class="win popup a">
+        <b>Shelf</b><div class="small">Connection key</div>
+        <div class="field" data-at="f"><span>0a2d••••••••••••549a</span></div>
+        <div class="okk">✓ Connected to Shelf</div>
+      </div>
+      <div class="cur"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 2l13 7-6 1.5L7.5 17z" fill="#111" stroke="#fff" stroke-width="1.4"/></svg></div>
+    </section>
+
+  </div>
+  <div class="cap"><span class="num" id="num">1</span><b id="cap"></b></div>
+  <div class="ctl"><div class="dots" id="dots"></div><button id="prev" aria-label="Previous step">‹</button><button id="pause">Pause</button><button id="next" aria-label="Next step">›</button></div>
+</div>
+<script>
+  const CAPS = [
+    'In Shelf, open Settings and click “Get the extension”. A folder appears in Documents.',
+    'In Chrome, type chrome://extensions in the address bar and press Enter.',
+    'Turn on “Developer mode” in the top right corner.',
+    'Click “Load unpacked” and pick the “Shelf Chrome Extension” folder.',
+    'Click the Shelf icon in Chrome and paste the key from Shelf’s Settings. Done.',
+  ];
+  const DUR = 5200;
+  const scenes = [...document.querySelectorAll('.scene')];
+  const wrap = document.getElementById('wrap'), stage = document.getElementById('stage'), dots = document.getElementById('dots');
+  dots.innerHTML = CAPS.map(() => '<i></i>').join('');
+  let i = -1, timer = 0, paused = false, left = DUR, started = 0;
+
+  // The pointer aims at real elements, so it lands right at any window size.
+  function aim(scene) {
+    const s = stage.getBoundingClientRect();
+    for (const el of scene.querySelectorAll('[data-at]')) {
+      const r = el.getBoundingClientRect();
+      scene.style.setProperty('--' + el.dataset.at + 'x', Math.round(r.left - s.left + r.width / 2 - 4) + 'px');
+      scene.style.setProperty('--' + el.dataset.at + 'y', Math.round(r.top - s.top + r.height / 2 - 3) + 'px');
+    }
+  }
+  function show(n) {
+    i = (n + CAPS.length) % CAPS.length;
+    scenes.forEach((s, k) => s.classList.toggle('on', false));
+    void stage.offsetWidth;                      // restart the animations
+    scenes[i].classList.add('on'); aim(scenes[i]);
+    document.getElementById('num').textContent = i + 1;
+    document.getElementById('cap').textContent = CAPS[i];
+    [...dots.children].forEach((d, k) => { d.className = k < i ? 'done' : k === i ? 'cur' : ''; });
+    dots.style.setProperty('--dur', DUR + 'ms');
+    left = DUR; arm();
+  }
+  function arm() { clearTimeout(timer); if (paused) return; started = Date.now(); timer = setTimeout(() => show(i + 1), left); }
+  function setPaused(p) {
+    if (p === paused) return;
+    paused = p; wrap.classList.toggle('paused', p); dots.style.setProperty('--play', p ? 'paused' : 'running');
+    document.getElementById('pause').textContent = p ? 'Play' : 'Pause';
+    if (p) { clearTimeout(timer); left = Math.max(300, left - (Date.now() - started)); } else arm();
+  }
+  document.getElementById('pause').onclick = () => setPaused(!paused);
+  document.getElementById('next').onclick = () => show(i + 1);
+  document.getElementById('prev').onclick = () => show(i - 1);
+  show(0);
+</script>
+</body>
+</html>

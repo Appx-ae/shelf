@@ -370,6 +370,11 @@ $('#settings').addEventListener('close', async () => {
   setSync({});
   toast('Settings saved');
 });
+$('#sExtGet').addEventListener('click', async () => { const r = await window.shelf.getExtension(); toast(r.ok ? 'The “Shelf Chrome Extension” folder is in Documents' : `Could not copy the extension (${r.error})`); });
+$('#sExtAddr').addEventListener('click', async () => { await window.shelf.copy('chrome://extensions'); toast('Address copied. Paste it in Chrome.'); });
+$('#sExtGuide').addEventListener('click', () => { $('#extGuideFrame').src = 'guide.html'; $('#extGuide').showModal(); });
+$('#extGuideClose').addEventListener('click', () => $('#extGuide').close());
+$('#extGuide').addEventListener('close', () => { $('#extGuideFrame').removeAttribute('src'); });
 $('#sCopy').addEventListener('click', async () => { await window.shelf.copy(settings.bridgeToken); toast('Key copied'); });
 $('#sSync').addEventListener('click', async () => {
   if ($('#sGist').value.trim()) settings = await window.shelf.settings({ gistToken: $('#sGist').value.trim() });
@@ -626,7 +631,14 @@ $('#dBody').addEventListener('click', (e) => {
   const sh = e.target.closest('[data-share]'); if (sh) shareAction(sh.dataset.share);
 });
 $('#dClose').addEventListener('click', () => $('#detail').close());
-$('#detail').addEventListener('click', (e) => { if (e.target === $('#detail')) $('#detail').close(); });
+// A click on the dimmed area outside a box closes it, the same as Cancel. The press has to start outside
+// too, so selecting text and letting go past the edge doesn't close it.
+for (const d of ['#detail', '#settings', '#edit', '#extGuide']) {
+  const el = $(d); let downOutside = false;
+  const outside = (e) => { const r = el.getBoundingClientRect(); return e.target === el && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
+  el.addEventListener('mousedown', (e) => { downOutside = outside(e); });
+  el.addEventListener('click', (e) => { if (downOutside && outside(e)) el.close(); downOutside = false; });
+}
 $('#dOpen').addEventListener('click', () => { const l = links.find(x => x.id === detailId); if (l) window.shelf.open(l.url); });
 $('#dEdit').addEventListener('click', () => { $('#detail').close(); openEdit(detailId); });
 $('#dRedo').addEventListener('click', async () => { await window.shelf.reprocess(detailId); $('#detail').close(); toast('Reading it again…'); });

@@ -382,6 +382,20 @@ ipcMain.handle('update-check', async () => { await updater.check(); return updat
 ipcMain.handle('update-install', () => updater.install());
 ipcMain.handle('add', (_, url, note) => addLink(url, note));
 ipcMain.handle('add-file', (_, file, note) => addFile(file, note));
+// Settings > Chrome extension > Get the extension: Shelf carries the extension with it and puts a copy
+// in Documents, where Chrome's "Load unpacked" can pick it (and keeps loading it from).
+ipcMain.handle('get-extension', () => {
+  try {
+    const from = app.isPackaged ? path.join(process.resourcesPath, 'extension') : path.join(__dirname, '..', 'extension');
+    const base = globalThis.process.env.SHELF_DATA || app.getPath('documents');   // a test copy stays out of Documents
+    const to = path.join(base, 'Shelf Chrome Extension');
+    fs.cpSync(from, to, { recursive: true, force: true });
+    for (const f of ['LICENSE', 'NOTICE']) { const src = app.isPackaged ? path.join(process.resourcesPath, f) : path.join(__dirname, '..', f); if (fs.existsSync(src)) fs.copyFileSync(src, path.join(to, f)); }
+    shell.showItemInFolder(path.join(to, 'manifest.json'));
+    return { ok: true, folder: to };
+  } catch (e) { return { ok: false, error: e.message }; }
+});
+
 ipcMain.handle('pick-file', async () => {
   const r = await dialog.showOpenDialog(win, { title: 'Add files to Shelf', properties: ['openFile', 'multiSelections'], filters: [{ name: 'PDF, Word and text files', extensions: ['pdf', 'docx', 'txt', 'md', 'markdown'] }] });
   if (r.canceled) return [];

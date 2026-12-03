@@ -285,3 +285,18 @@ body.dropping .drophint { display: flex; }
 /* A new version has downloaded */
 .updatebar { position: fixed; right: 20px; bottom: 20px; z-index: 9; display: flex; align-items: center; gap: 10px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; padding: 10px 12px 10px 16px; box-shadow: 0 8px 30px rgba(0,0,0,.18); font-size: 13px; }
 .faint { color: var(--faint); font-size: 11px; }
+
+/* Settings > Chrome extension: steps and the animated guide */
+.steps { margin: 10px 0 8px; padding-left: 18px; display: flex; flex-direction: column; gap: 5px; }
+.steps code { font: 12px ui-monospace, monospace; background: var(--pill); border-radius: 5px; padding: 1px 5px; }
+.modal.guide { width: min(760px, 94vw); padding: 14px 16px 16px; }
+.modal.guide iframe { display: block; width: 100%; height: min(470px, 70vh); border: 0; border-radius: 10px; margin-top: 10px; background: var(--bg); }
+
+/* Scrollbars: thin and quiet, in the app's own colours */
+* { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 10px; border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--faint); border: 3px solid transparent; background-clip: padding-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+.modal form { scrollbar-gutter: stable; }

@@ -2,6 +2,12 @@
 
 What changed for people who use Shelf. Newest first.
 
+## Unreleased
+
+### Added
+- Settings → About shows which build a copy was made from.
+- Releases carry a proof of origin, so a download can be checked against this repo (`gh attestation verify`).
+
 ## 1.5.0
 
 ### Added

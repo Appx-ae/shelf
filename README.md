@@ -175,4 +175,4 @@ Shelf is licensed under the [**PolyForm Noncommercial License 1.0.0**](LICENSE) 
 
 ## Is my copy real?
 
-The only official downloads are on the [releases page](https://github.com/Appx-ae/shelf/releases). The Mac app is signed by "Bodykits Aerodynamics LLC" and notarized by Apple. Each release has a `SHA256SUMS.txt`: compare it with your download (Mac: `shasum -a 256 file.dmg`; Windows: `Get-FileHash file.exe`).
+The only official downloads are on the [releases page](https://github.com/Appx-ae/shelf/releases). The Mac app is signed by "Bodykits Aerodynamics LLC" and notarized by Apple. Each release has a `SHA256SUMS.txt`: compare it with your download (Mac: `shasum -a 256 file.dmg`; Windows: `Get-FileHash file.exe`). From 1.5.1 on you can also prove a download was built by this repo's own workflow: `gh attestation verify file.dmg --repo Appx-ae/shelf`. Settings → About shows the build each copy was made from.

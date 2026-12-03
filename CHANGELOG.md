@@ -2,6 +2,13 @@
 
 What changed for people who use Shelf. Newest first.
 
+## Unreleased
+
+### Changed
+- A new frosted-glass look: the sidebar and the main area are floating glass panels, with rounded capsule controls and one blue accent. On the Mac the window itself is see-through glass; on Windows the same look sits on a solid backdrop.
+- Motion: cards rise in one after another when you switch view and pop in when saved, the sidebar highlight slides to the category you pick, boxes open with a soft spring, and a faint light follows the pointer across a card. All of it is switched off when "Reduce motion" is on.
+- Settings always opens at the top, with no outline around the box.
+
 ## 1.5.1
 
 ### Added

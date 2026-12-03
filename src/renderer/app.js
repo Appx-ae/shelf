@@ -13,6 +13,27 @@ const inFiles = (l) => isFile(l) || (l.files || []).includes('original.pdf');
 
 let links = [], categories = [], settings = {}, view = 'All', sort = 'new', filter = '', editing = null;
 
+// A steady colour for a name (a category's dot, a letter tile), so the same name always gets the same one.
+const TINTS = ['#0a84ff', '#bf5af2', '#ff9f0a', '#30d158', '#ff453a', '#64d2ff', '#ff375f', '#5e5ce6', '#ac8e68', '#8e8e93'];
+function tint(name) { let h = 0; for (const c of String(name || '')) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TINTS[h % TINTS.length]; }
+// The highlight in a list slides from where it was to the chosen item.
+function slide(box, cls, on, horizontal) {
+  if (!box) return;
+  let ind = box.querySelector('.' + cls);
+  const fresh = !ind;
+  if (fresh) { ind = document.createElement('div'); ind.className = cls; box.prepend(ind); }
+  const place = (r) => { if (horizontal) { ind.style.width = r.w + 'px'; ind.style.transform = `translateX(${r.x}px)`; } else { ind.style.height = r.h + 'px'; ind.style.transform = `translateY(${r.y}px)`; } };
+  const to = on ? { x: on.offsetLeft, y: on.offsetTop, w: on.offsetWidth, h: on.offsetHeight } : null;
+  const from = slide.last[cls];
+  ind.style.opacity = to ? 1 : 0;
+  if (!to) return;
+  if (fresh) { ind.style.transition = 'none'; place(from || to); void ind.offsetWidth; ind.style.transition = ''; }
+  place(to);
+  slide.last[cls] = to;
+}
+slide.last = {};
+let enterNext = true; const seen = new Set(); let seenReady = false;
+
 function toast(text) {
   const t = $('#toast'); t.textContent = text; t.classList.add('show');
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200);
@@ -28,6 +49,7 @@ function renderCats() {
     </button>`;
   $('#cats').innerHTML = row('All', links.length) + row('Recent', '') + row(FILES_VIEW, links.filter(inFiles).length) + '<div class="cat-sep"></div>' +
     used.map(c => row(c, counts[c], c !== 'Other')).join('');
+  slide($('#cats'), 'cat-ind', $('#cats .cat.on'));
 }
 
 function visibleLinks() {
@@ -51,12 +73,12 @@ function thumb(l) {
   if (!l.image && l.shot) return `<img class="cover" src="${esc(shotUrl(l))}" loading="lazy" data-fallback="${esc(l.favicon)}" data-letter="${letter}">`;
   if (l.image) return `<img class="cover" src="${esc(l.image)}" loading="lazy" data-fallback="${esc(shotUrl(l) || l.favicon)}" data-letter="${letter}">`;
   if (l.favicon) return `<img class="fallback" src="${esc(l.favicon)}" loading="lazy" data-letter="${letter}">`;
-  return `<span class="letter">${letter}</span>`;
+  return `<span class="letter" style="--tint:${tint(site(l) || l.title)}">${letter}</span>`;
 }
 
-function card(l) {
+function card(l, i) {
   const pending = l.status === 'pending';
-  return `<article class="card ${pending ? 'pending' : ''}" data-id="${l.id}">
+  return `<article class="card ${pending ? 'pending' : ''} ${seenReady && !seen.has(l.id) ? 'new' : ''}" data-id="${l.id}" style="--i:${i}">
     <div class="thumb">${thumb(l)}</div>
     <button class="edit" data-edit="${l.id}">Edit</button>
     <div class="body">
@@ -68,7 +90,7 @@ function card(l) {
       ${l.offers && !/^(unknown|n\/a|none)\.?$/i.test(l.offers) ? `<div class="offers">${esc(l.offers)}</div>` : ''}
       ${l.note ? `<div class="note">${esc(l.note)}</div>` : ''}
       ${l.error ? `<div class="err">${esc(l.error)}</div>` : ''}
-      <div class="meta"><span class="pill cat-pill">${esc(l.category)}</span>${l.type ? `<span class="pill type">${esc(l.type)}</span>` : ''}${(l.tags || []).filter(t => t !== String(l.category).toLowerCase()).slice(0, 6).map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>
+      <div class="meta"><span class="pill cat-pill" style="--tint:${tint(l.category)}">${esc(l.category)}</span>${l.type ? `<span class="pill type">${esc(l.type)}</span>` : ''}${(l.tags || []).filter(t => t !== String(l.category).toLowerCase()).slice(0, 6).map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>
       ${l.archivedAt ? `<div class="saved" title="Shelf keeps its own copy of this link">✓ ${l.page ? (l.edited ? 'Shelf Page · edited' : 'Shelf Page saved') : l.video ? (l.video.transcript ? 'Transcript saved' : 'Video details saved') : l.copy ? 'Exact copy saved' : 'Text copy saved'}${relCount(l) ? ` <span class="relbadge" title="Connected links">🔗 ${relCount(l)}</span>` : ''}${l.files && l.files.some(f => f.startsWith('original')) && l.copy !== 'page.mhtml' ? '' : ''}</div>` : ''}
     </div>
   </article>`;
@@ -76,25 +98,38 @@ function card(l) {
 
 function renderGrid() {
   const list = visibleLinks();
-  $('#viewTitle').textContent = view === 'All' ? 'All links' : view;
+  const title = view === 'All' ? 'All links' : view, h = $('#viewTitle');
+  if (h.textContent !== title) { h.textContent = title; h.classList.remove('swap'); void h.offsetWidth; h.classList.add('swap'); }
   $('#count').textContent = list.length ? `${list.length}` : '';
   $('#grid').innerHTML = list.map(card).join('');
   $('#empty').classList.toggle('hidden', links.length > 0);
   if (links.length && !list.length) $('#grid').innerHTML = `<p class="muted">Nothing here${filter ? ` matching “${esc(filter)}”` : ''}.</p>`;
   wireImages($('#grid'));
+  // Cards rise in one after another when the view changes; a newly saved one pops in on its own.
+  const g = $('#grid');
+  if (enterNext) { enterNext = false; g.classList.add('enter'); clearTimeout(renderGrid.t); renderGrid.t = setTimeout(() => g.classList.remove('enter'), 1200); }
+  for (const l of links) seen.add(l.id);
+  seenReady = true;
 }
+// The soft light on a card follows the pointer.
+$('#grid').addEventListener('pointermove', (e) => {
+  const c = e.target.closest('.card'); if (!c) return;
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+});
 
 function wireImages(root) {
   root.querySelectorAll('img[data-letter]').forEach(img => {
     img.addEventListener('error', () => {
       const fb = img.dataset.fallback;
       if (fb && img.src !== fb && img.classList.contains('cover')) { img.className = 'fallback'; img.src = fb; delete img.dataset.fallback; return; }
-      img.replaceWith(Object.assign(document.createElement('span'), { className: 'letter', textContent: img.dataset.letter }));
+      const sp = Object.assign(document.createElement('span'), { className: 'letter', textContent: img.dataset.letter }); sp.style.setProperty('--tint', tint(img.dataset.letter));
+      img.replaceWith(sp);
     }, { once: false });
   });
 }
 
-function render() { renderCats(); renderGrid(); }
+function render() { renderCats(); renderGrid(); if (!$('#sortSeg .seg-ind')) slide($('#sortSeg'), 'seg-ind', $('#sortSeg button.on'), true); }
 
 // Adding
 $('#addForm').addEventListener('submit', async (e) => {
@@ -116,7 +151,7 @@ function fileResult(rs) {
   const ok = rs.filter(r => r && r.ok), dup = ok.filter(r => r.duplicate).length, bad = rs.find(r => r && !r.ok);
   if (bad && !ok.length) return toast(bad.error);
   if (!ok.length) return;
-  view = FILES_VIEW; render();
+  view = FILES_VIEW; enterNext = true; render();
   toast(dup === ok.length ? 'Already on your shelf' : ok.length - dup > 1 ? `Saved ${ok.length - dup} files` : 'Saved. Shelf is reading it…');
 }
 $('#addFile').addEventListener('click', async () => fileResult(await window.shelf.pickFile()));
@@ -147,7 +182,8 @@ $('#sortSeg').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   sort = b.dataset.sort;
   $('#sortSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
-  renderGrid();
+  slide($('#sortSeg'), 'seg-ind', b, true);
+  enterNext = true; renderGrid();
 });
 
 $('#cats').addEventListener('click', async (e) => {
@@ -161,6 +197,7 @@ $('#cats').addEventListener('click', async (e) => {
     return;
   }
   const b = e.target.closest('[data-cat]'); if (!b) return;
+  if (view !== b.dataset.cat) enterNext = true;
   view = b.dataset.cat; render();
 });
 
@@ -259,6 +296,7 @@ async function openSettings() {
   showR2();
   renderLibrary(await window.shelf.library());
   $('#settings').showModal();
+  $('#settingsForm').scrollTop = 0;   // always open at the top
 }
 
 // Library folder
@@ -556,7 +594,7 @@ async function openDetail(id) {
   $('#dOpen').textContent = isFile(l) ? 'Open file' : 'Open link';
   $('#dOffline').textContent = l.offline || '';
   $('#dOffline').classList.toggle('hidden', !l.offline);
-  $('#dPills').innerHTML = [`<span class="pill cat-pill">${esc(l.category)}</span>`, l.type && `<span class="pill type">${esc(l.type)}</span>`, l.pricing && l.pricing !== 'unknown' && `<span class="pill">${esc(l.pricing)}</span>`, l.archivedAt && `<span class="pill">saved ${new Date(l.archivedAt).toLocaleDateString()}</span>`].filter(Boolean).join('');
+  $('#dPills').innerHTML = [`<span class="pill cat-pill" style="--tint:${tint(l.category)}">${esc(l.category)}</span>`, l.type && `<span class="pill type">${esc(l.type)}</span>`, l.pricing && l.pricing !== 'unknown' && `<span class="pill">${esc(l.pricing)}</span>`, l.archivedAt && `<span class="pill">saved ${new Date(l.archivedAt).toLocaleDateString()}</span>`].filter(Boolean).join('');
   $('#dSummary').textContent = l.summary || l.description || '';
   $('#dOffers').innerHTML = [l.offers && `<div><b>What it offers</b> ${esc(l.offers)}</div>`, l.note && `<div><b>Your note</b> ${esc(l.note)}</div>`].filter(Boolean).join('');
   $('#dTags').innerHTML = (l.tags || []).map(t => `<span class="pill">${esc(t)}</span>`).join('');

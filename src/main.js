@@ -354,13 +354,16 @@ function startBridge() {
 }
 
 function createWindow() {
+  const GLASS = process.platform === 'darwin' && !globalThis.process.env.SHELF_NO_GLASS;
   win = new BrowserWindow({
     width: 1240, height: 820, minWidth: 820, minHeight: 560,
     title: 'Shelf',
     titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
-    backgroundColor: nativeTheme.shouldUseDarkColors ? '#111111' : '#fafaf9',
+    // On the Mac the window is frosted glass (it blurs what is behind it); elsewhere a solid backdrop.
+    ...(GLASS ? { vibrancy: 'under-window', visualEffectState: 'followWindow', backgroundColor: '#00000000' }
+      : { backgroundColor: nativeTheme.shouldUseDarkColors ? '#121316' : '#e9eaee' }),
     autoHideMenuBar: true,
-    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, additionalArguments: GLASS ? ['--shelf-glass'] : [] },
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
   const snap = globalThis.process.env.SHELF_SNAPSHOT;
@@ -725,6 +728,7 @@ function publicSettings() {
 // SHELF_DATA lets you point at a separate data folder (handy for testing). Set before the
 // single-instance lock, which belongs to the data folder, so a test copy can run beside Shelf.
 if (globalThis.process.env.SHELF_DATA) app.setPath('userData', globalThis.process.env.SHELF_DATA);
+if (/^(light|dark)$/.test(globalThis.process.env.SHELF_THEME || '')) nativeTheme.themeSource = globalThis.process.env.SHELF_THEME;   // testing: force a look
 const single = app.requestSingleInstanceLock();
 if (!single) app.quit();
 else {

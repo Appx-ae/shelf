@@ -49,3 +49,6 @@ contextBridge.exposeInMainWorld('shelf', {
   onState: (fn) => ipcRenderer.on('state', (_, s) => fn(s)),
   onSync: (fn) => ipcRenderer.on('sync', (_, s) => fn(s)),
 });
+
+// On the Mac the window itself is frosted glass: tell the page, so it leaves its background see-through.
+if (process.argv.includes('--shelf-glass')) window.addEventListener('DOMContentLoaded', () => document.documentElement.classList.add('glass'));

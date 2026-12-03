@@ -375,7 +375,7 @@ function createWindow() {
 ipcMain.handle('init', () => ({
   links: store.links(), categories: store.categories(),
   settings: publicSettings(), platform: process.platform, port: BRIDGE_PORT,
-  about: { version: app.getVersion(), origin: origin.ORIGIN, home: origin.HOME, copyright: origin.COPYRIGHT, license: origin.LICENSE_NAME },
+  about: { version: app.getVersion(), origin: origin.ORIGIN, home: origin.HOME, copyright: origin.COPYRIGHT, license: origin.LICENSE_NAME, build: (() => { try { return require('./build.json'); } catch { return null; } })() },
 }));
 ipcMain.handle('update-state', () => updater.get());
 ipcMain.handle('update-check', async () => { await updater.check(); return updater.get(); });

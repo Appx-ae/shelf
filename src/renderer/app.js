@@ -415,7 +415,7 @@ function setUpdate(u) {
 }
 function setAbout(a) {
   if (!a) return;
-  $('#sAbout').innerHTML = `Shelf ${esc(a.version)} is free for personal use. Selling it or using it in a business needs written permission.<br>${esc(a.copyright)} · ${esc(a.license)} · <a href="#" data-url="${esc(a.home)}">${esc(a.home.replace('https://', ''))}</a><br>If you paid for Shelf, you were sold a copy you can get for free there.<br><span class="faint">${esc(a.origin)}</span>`;
+  $('#sAbout').innerHTML = `Shelf ${esc(a.version)} is free for personal use. Selling it or using it in a business needs written permission.<br>${esc(a.copyright)} · ${esc(a.license)} · <a href="#" data-url="${esc(a.home)}">${esc(a.home.replace('https://', ''))}</a><br>If you paid for Shelf, you were sold a copy you can get for free there.<br><span class="faint">${esc(a.origin)}${a.build && a.build.short && a.build.short !== 'dev' ? ` · Build ${esc(a.build.short)} · ${esc(a.build.date)}` : ''}</span>`;
 }
 $('#sAbout').addEventListener('click', (e) => { const a = e.target.closest('[data-url]'); if (a) { e.preventDefault(); window.shelf.open(a.dataset.url); } });
 window.shelf.onUpdate(setUpdate);

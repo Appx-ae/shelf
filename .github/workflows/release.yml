@@ -118,6 +118,12 @@ jobs:
               [ -f "$f" ] || { echo "::error::$y lists $f but it was not built"; exit 1; }
             done
           done
+          # The Chrome extension as a zip, for people who get it from the release page (built once, on the Mac job).
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            EV=$(node -p 'require("../extension/manifest.json").version')
+            (cd ../extension && zip -q -X -r "../dist/Shelf-Chrome-Extension-$EV.zip" . -x '.*')
+            zip -q -X -j "Shelf-Chrome-Extension-$EV.zip" ../LICENSE ../NOTICE
+          fi
           FILES=(*.dmg *.zip *.exe)
           [ "${#FILES[@]}" -gt 0 ] || { echo "::error::No installers were built"; exit 1; }
           if command -v sha256sum >/dev/null 2>&1; then sha256sum "${FILES[@]}" > "SHA256SUMS-$RUNNER_OS.txt"; else shasum -a 256 "${FILES[@]}" > "SHA256SUMS-$RUNNER_OS.txt"; fi

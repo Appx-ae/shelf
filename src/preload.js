@@ -45,6 +45,8 @@ contextBridge.exposeInMainWorld('shelf', {
   updateState: call('update-state'),
   updateCheck: call('update-check'),
   updateInstall: call('update-install'),
+  newsRead: call('news-read'),
+  onSettings: (fn) => ipcRenderer.on('open-settings', () => fn()),
   onUpdate: (fn) => ipcRenderer.on('update', (_, s) => fn(s)),
   onState: (fn) => ipcRenderer.on('state', (_, s) => fn(s)),
   onSync: (fn) => ipcRenderer.on('sync', (_, s) => fn(s)),

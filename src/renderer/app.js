@@ -461,6 +461,15 @@ function setAbout(a) {
   $('#sAbout').innerHTML = `Shelf ${esc(a.version)} is free for personal use. Selling it or using it in a business needs written permission.<br>${esc(a.copyright)} · ${esc(a.license)} · <a href="#" data-url="${esc(a.home)}">${esc(a.home.replace('https://', ''))}</a><br>If you paid for Shelf, you were sold a copy you can get for free there.<br><span class="faint">${esc(a.origin)}${a.build && a.build.short && a.build.short !== 'dev' ? ` · Build ${esc(a.build.short)} · ${esc(a.build.date)}` : ''}</span>`;
 }
 $('#sAbout').addEventListener('click', (e) => { const a = e.target.closest('[data-url]'); if (a) { e.preventDefault(); window.shelf.open(a.dataset.url); } });
+// Shown once after an update.
+function showNews(n) {
+  if (!n) return;
+  $('#newsTitle').textContent = `What's new in Shelf ${n.version}`;
+  $('#newsList').innerHTML = n.items.map(i => `<div><dt>${esc(i.title)}</dt><dd>${esc(i.text)}</dd></div>`).join('');
+  $('#news').addEventListener('close', () => window.shelf.newsRead(), { once: true });
+  $('#news').showModal();
+}
+window.shelf.onSettings(() => { if (!document.querySelector('dialog[open]')) openSettings(); });
 window.shelf.onUpdate(setUpdate);
 window.shelf.updateState().then(setUpdate);
 $('#updateNow').addEventListener('click', () => window.shelf.updateInstall());
@@ -471,6 +480,7 @@ $('#sUpdate').addEventListener('click', async () => { if ((setUpdate.last || {})
   const s = await window.shelf.init();
   links = s.links; categories = s.categories; settings = s.settings;
   setAbout(s.about);
+  showNews(s.news);
   if (s.platform !== 'darwin') { $('#kbd').textContent = 'Ctrl Shift L'; document.querySelector('.drag').style.height = '14px'; }
   setSync({});
   render();

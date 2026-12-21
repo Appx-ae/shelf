@@ -141,6 +141,9 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line-2); borde
 .ask-form input:focus { border-color: var(--line-2); }
 
 /* Modals */
+.news { margin: 0; display: grid; gap: 12px; }
+.news dt { font-weight: 600; font-size: 13.5px; }
+.news dd { margin: 2px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .modal { border: 1px solid var(--line); border-radius: 16px; padding: 0; background: var(--panel); color: var(--text); width: min(520px, 92vw); box-shadow: 0 24px 80px rgba(0,0,0,.25); }
 .modal::backdrop { background: rgba(0,0,0,.35); backdrop-filter: blur(2px); }
 .modal form { padding: 22px; display: flex; flex-direction: column; gap: 12px; max-height: 85vh; overflow-y: auto; }

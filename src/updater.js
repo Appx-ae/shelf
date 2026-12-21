@@ -53,6 +53,9 @@ async function check() {
   return state;
 }
 
+// For trying out the notices when run from source, where nothing can be updated.
+function pretend(version) { if (!app.isPackaged) set({ status: 'ready', version }); }
+
 function install() { if (updater && state.status === 'ready') updater.quitAndInstall(); return state.status === 'ready'; }
 
-module.exports = { start, check, install, get: () => ({ ...state, current: app.getVersion() }) };
+module.exports = { start, check, install, pretend, get: () => ({ ...state, current: app.getVersion() }) };

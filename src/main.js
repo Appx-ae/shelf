@@ -16,6 +16,7 @@ const { sync } = require('./sync');
 const library = require('./library');
 const r2 = require('./r2');
 const updater = require('./updater');
+const news = require('./news');
 const origin = require('./origin');
 
 const BRIDGE_PORT = +(globalThis.process.env.SHELF_BRIDGE_PORT || 47321);
@@ -378,11 +379,27 @@ function createWindow() {
 ipcMain.handle('init', () => ({
   links: store.links(), categories: store.categories(),
   settings: publicSettings(), platform: process.platform, port: BRIDGE_PORT,
+  news: news.get(),
   about: { version: app.getVersion(), origin: origin.ORIGIN, home: origin.HOME, copyright: origin.COPYRIGHT, license: origin.LICENSE_NAME, build: (() => { try { return require('./build.json'); } catch { return null; } })() },
 }));
 ipcMain.handle('update-state', () => updater.get());
 ipcMain.handle('update-check', async () => { await updater.check(); return updater.get(); });
-ipcMain.handle('update-install', () => updater.install());
+ipcMain.handle('update-install', () => !moving && updater.install());
+ipcMain.handle('news-read', () => news.read());
+
+// Saving links, backing up or moving the library: nothing pops up and nothing restarts meanwhile.
+const working = () => running > 0 || queue.length > 0 || syncing || moving;
+// From the notification. With work going on, a page open or a box half filled in, only show the restart button.
+async function updateNow() {
+  const open = win && !win.isDestroyed();
+  const others = BrowserWindow.getAllWindows().some(w => w !== win && w.isVisible());
+  const box = open && await win.webContents.executeJavaScript(`!!document.querySelector('dialog[open]')`).catch(() => false);
+  if (!working() && !others && !box) return updater.install();
+  if (!open) { createWindow(); return win.webContents.once('did-finish-load', () => send('open-settings')); }
+  if (win.isMinimized()) win.restore();
+  win.show(); win.focus();
+  if (!box) send('open-settings');
+}
 ipcMain.handle('add', (_, url, note) => addLink(url, note));
 ipcMain.handle('add-file', (_, file, note) => addFile(file, note));
 // Settings > Chrome extension > Get the extension: Shelf carries the extension with it and puts a copy
@@ -734,6 +751,9 @@ if (!single) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
   app.whenReady().then(() => {
+    const testing = !app.isPackaged && globalThis.process.env.SHELF_DATA;
+    // First, because it looks at what an earlier version left in the data folder.
+    news.start({ update: updater.get, busy: working, clicked: updateNow, tested: testing ? (t) => console.log('[update]', t) : null });
     store = new Store(app.getPath('userData'));
     // shelf://archive/<id>/<file> serves saved screenshots to the window.
     protocol.handle('shelf', (req) => {
@@ -746,7 +766,8 @@ else {
     });
     createWindow();
     startBridge();
-    updater.start(() => send('update', updater.get()));
+    updater.start(() => { send('update', updater.get()); news.look(); });
+    if (testing && globalThis.process.env.SHELF_FAKE_UPDATE) setTimeout(() => updater.pretend(globalThis.process.env.SHELF_FAKE_UPDATE), 1000);
     // Dev only: open the first Shelf Page and run a script in it (used for automated checks).
     if (globalThis.process.env.SHELF_TEST_PAGE) setTimeout(async () => {
       const l = store.links().find(x => x.page);

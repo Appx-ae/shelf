@@ -8,6 +8,7 @@
   "license": "PolyForm-Noncommercial-1.0.0",
   "scripts": {
     "start": "electron .",
+    "test": "node --test tests/*.test.js",
     "dist:mac": "electron-builder --mac",
     "dist:win": "electron-builder --win",
     "dist": "electron-builder --mac --win"
@@ -17,6 +18,7 @@
     "productName": "Shelf",
     "files": [
       "src/**/*",
+      "release-notes/*.md",
       "package.json",
       "LICENSE",
       "NOTICE"

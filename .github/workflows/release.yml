@@ -44,6 +44,10 @@ jobs:
         shell: bash
         run: python3 scripts/check_headers.py --spdx PolyForm-Noncommercial-1.0.0 --holder walidriachy
 
+      - name: Tests, and release notes for this version
+        shell: bash
+        run: npm test
+
       - name: The tag must match the app's version
         if: startsWith(github.ref, 'refs/tags/v')
         shell: bash

@@ -2,7 +2,7 @@
 
 What changed for people who use Shelf. Newest first.
 
-## Unreleased
+## 1.7.0
 
 ### Added
 - A notification when a new version is ready, once per version and never while Shelf is saving links, backing up or moving your library. Click it to restart and update.

@@ -56,7 +56,13 @@ function client(cfg) {
     const headers = contentType ? { 'content-type': contentType } : {};
     const s = sign({ method, host, pathname, query, headers, body: data, accessKeyId, secretAccessKey });
     const url = `https://${host}${encPath(pathname)}${s.canonicalQuery ? '?' + s.canonicalQuery : ''}`;
-    const res = await fetch(url, { method, headers: s.headers, body: method === 'PUT' ? data : undefined });
+    let res;
+    try { res = await fetch(url, { method, headers: s.headers, body: method === 'PUT' ? data : undefined }); }
+    catch (e) {
+      // A brand-new R2 account's storage address refuses secure connections for the first few minutes.
+      const err = new Error('Could not reach your R2 storage. If you turned R2 on just now, Cloudflare needs a few minutes to get it ready: wait a little and try again. Otherwise check your internet connection.');
+      err.unreachable = true; throw err;
+    }
     if (!res.ok && !(method === 'GET' && res.status === 404)) {
       const text = await res.text().catch(() => '');
       const code = (text.match(/<Code>([^<]+)/) || [])[1];
@@ -238,9 +244,14 @@ async function connect(rawToken, accountIdHint = '', onStep = () => {}) {
   // New keys can take a few seconds to work everywhere.
   onStep('Connecting…');
   const c = client(cfg);
-  for (let i = 0; i < 6; i++) {
+  // A just-activated account can also need a minute or two before its storage address answers at all.
+  for (let i = 0; i < 24; i++) {
     try { await c.list(); return cfg; }
-    catch (e) { if (i === 5) throw e; await new Promise(r => setTimeout(r, 2500)); }
+    catch (e) {
+      if (i === (e.unreachable ? 23 : 5)) throw e;
+      if (e.unreachable && i === 2) onStep('Waiting for Cloudflare to get R2 ready (new accounts take a few minutes)…');
+      await new Promise(r => setTimeout(r, e.unreachable ? 5000 : 2500));
+    }
   }
   return cfg;
 }

@@ -2,6 +2,12 @@
 
 What changed for people who use Shelf. Newest first.
 
+## Unreleased
+
+### Fixed
+- On Windows, "Restart to update" no longer opens the installer window. Shelf closes, updates and opens again by itself.
+- On Windows, Shelf opens at the end of the installer when "Run Shelf" is ticked. It could stay closed.
+
 ## 1.7.1
 
 ### Added

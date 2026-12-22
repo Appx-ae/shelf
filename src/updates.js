@@ -13,7 +13,7 @@ function whatsNew(notes) {
 // The notification for an update that is ready, or null when this version was told already.
 function dueNotice(update, told) {
   if (update.status !== 'ready' || !update.version || update.version === told) return null;
-  return { title: `Shelf ${update.version} is ready`, body: 'Click to restart and update. It takes a few seconds.' };
+  return { title: `Shelf ${update.version} is ready`, body: 'Click to update. Shelf closes and opens again by itself.' };
 }
 
 // Is version a newer than version b?

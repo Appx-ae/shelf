@@ -4,8 +4,11 @@ What changed for people who use Shelf. Newest first.
 
 ## 1.7.1
 
+### Added
+- Every card, and the box that opens from it, shows when the link was saved.
+
 ### Changed
-- Adding a link or file you already have opens the card that is already there. From the Chrome extension it also brings Shelf forward.
+- Adding a link or file you already have opens the card that is already there and says when you saved it. From the Chrome extension it also brings Shelf forward.
 
 ### Fixed
 - The same link with a tracking ending (utm, fbclid, gclid and the like) is no longer saved as a second card.

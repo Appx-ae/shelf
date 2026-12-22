@@ -34,15 +34,27 @@ function slide(box, cls, on, horizontal) {
 slide.last = {};
 let enterNext = true; const seen = new Set(); let seenReady = false;
 
-function toast(text) {
+function toast(text, ms = 2200) {
   const t = $('#toast'); t.textContent = text; t.classList.add('show');
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200);
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), ms);
 }
 
-// Adding something that is already saved: say so, and open the card that is already there.
+// When a link was saved, in words: "today", "yesterday" or the date.
+function savedOn(l) {
+  if (!l || !l.createdAt) return '';
+  const d = new Date(l.createdAt), now = new Date();
+  const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+  if (days === 0) return 'today';
+  if (days === 1) return 'yesterday';
+  return 'on ' + d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
+const savedFull = (l) => l && l.createdAt ? new Date(l.createdAt).toLocaleString(undefined, { dateStyle: 'full', timeStyle: 'short' }) : '';
+
+// Adding something that is already saved: say so and when, and open the card that is already there.
 function showExisting(link) {
-  toast('Already on your shelf. Here it is.');
-  if (!link || !links.find(x => x.id === link.id)) return;
+  const known = link && links.find(x => x.id === link.id);
+  toast(known && savedOn(known) ? `Already on your shelf, saved ${savedOn(known)}.` : 'Already on your shelf.', 3600);
+  if (!known) return;
   if (!document.querySelector(`.card[data-id="${link.id}"]`)) { view = 'All'; filter = ''; $('#filterInput').value = ''; render(); }
   const el = document.querySelector(`.card[data-id="${link.id}"]`);
   if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('found'); void el.offsetWidth; el.classList.add('found'); }
@@ -101,6 +113,7 @@ function card(l, i) {
       ${l.note ? `<div class="note">${esc(l.note)}</div>` : ''}
       ${l.error ? `<div class="err">${esc(l.error)}</div>` : ''}
       <div class="meta"><span class="pill cat-pill" style="--tint:${tint(l.category)}">${esc(l.category)}</span>${l.type ? `<span class="pill type">${esc(l.type)}</span>` : ''}${(l.tags || []).filter(t => t !== String(l.category).toLowerCase()).slice(0, 6).map(t => `<span class="pill">${esc(t)}</span>`).join('')}</div>
+      ${savedOn(l) ? `<div class="when" title="${esc(savedFull(l))}">Saved ${savedOn(l)}</div>` : ''}
       ${l.archivedAt ? `<div class="saved" title="Shelf keeps its own copy of this link">✓ ${l.page ? (l.edited ? 'Shelf Page · edited' : 'Shelf Page saved') : l.video ? (l.video.transcript ? 'Transcript saved' : 'Video details saved') : l.copy ? 'Exact copy saved' : 'Text copy saved'}${relCount(l) ? ` <span class="relbadge" title="Connected links">🔗 ${relCount(l)}</span>` : ''}${l.files && l.files.some(f => f.startsWith('original')) && l.copy !== 'page.mhtml' ? '' : ''}</div>` : ''}
     </div>
   </article>`;
@@ -612,6 +625,7 @@ async function openDetail(id) {
   detailData = await window.shelf.detail(id);
   $('#dFav').src = l.favicon || ''; $('#dFav').style.visibility = l.favicon ? 'visible' : 'hidden';
   $('#dHost').textContent = isFile(l) ? (l.source || fileKind(l)) + ' · ' + l.file.name : host(l.url) + (l.source ? ` · ${l.source}` : '');
+  if (savedOn(l)) { $('#dHost').textContent += ` · Saved ${savedOn(l)}`; $('#dHost').title = savedFull(l); }
   $('#dTitle').textContent = l.title || site(l);
   $('#dOpen').textContent = isFile(l) ? 'Open file' : 'Open link';
   $('#dOffline').textContent = l.offline || '';

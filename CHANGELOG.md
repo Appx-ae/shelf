@@ -2,6 +2,15 @@
 
 What changed for people who use Shelf. Newest first.
 
+## 1.7.1
+
+### Changed
+- Adding a link or file you already have opens the card that is already there. From the Chrome extension it also brings Shelf forward.
+
+### Fixed
+- The same link with a tracking ending (utm, fbclid, gclid and the like) is no longer saved as a second card.
+- Connecting Cloudflare R2 right after turning R2 on: Shelf waits for Cloudflare to get it ready and says so, instead of "fetch failed".
+
 ## 1.7.0
 
 ### Added

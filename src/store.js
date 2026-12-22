@@ -168,11 +168,18 @@ class Store {
   }
 }
 
+// Endings that only say where a click came from. Two addresses that differ only in these are the same link.
+const TRACKING = /^(utm_.+|fbclid|gclid|gbraid|wbraid|dclid|msclkid|yclid|twclid|ttclid|igshid|igsh|mc_cid|mc_eid|_hsenc|_hsmi|mkt_tok|srsltid|vero_id|ref_src|ref_url)$/i;
+const SHARE_ID_HOSTS = /(^|\.)(youtube\.com|youtu\.be|spotify\.com)$/i;   // their "si" and "feature" only describe the share
+
 function normalize(url) {
   try {
     const u = new URL(url);
     u.hash = '';
-    return (u.host.replace(/^www\./, '') + u.pathname.replace(/\/$/, '') + u.search).toLowerCase();
+    const host = u.host.replace(/^www\./, '');
+    const keep = [...u.searchParams].filter(([k]) => !TRACKING.test(k) && !((k === 'si' || k === 'feature') && SHARE_ID_HOSTS.test(host)));
+    const search = keep.length ? '?' + new URLSearchParams(keep).toString() : '';
+    return (host + u.pathname.replace(/\/$/, '') + search).toLowerCase();
   } catch { return String(url).toLowerCase(); }
 }
 

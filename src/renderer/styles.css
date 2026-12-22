@@ -443,3 +443,8 @@ body { background: transparent; font-size: 13.5px; letter-spacing: -.003em; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
 }
+
+/* The card that was already saved, pointed out when it is added again. */
+.card.found { animation: found 1.6s var(--ease, ease) 1; }
+@keyframes found { 0%, 60% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 7px color-mix(in srgb, var(--accent) 28%, transparent); } 100% { box-shadow: 0 0 0 2px transparent, 0 0 0 7px transparent; } }
+@media (prefers-reduced-motion: reduce) { .card.found { animation-duration: .01s; } }

@@ -50,6 +50,7 @@ contextBridge.exposeInMainWorld('shelf', {
   onUpdate: (fn) => ipcRenderer.on('update', (_, s) => fn(s)),
   onState: (fn) => ipcRenderer.on('state', (_, s) => fn(s)),
   onSync: (fn) => ipcRenderer.on('sync', (_, s) => fn(s)),
+  onExisting: (fn) => ipcRenderer.on('existing', (_, id) => fn(id)),
 });
 
 // On the Mac the window itself is frosted glass: tell the page, so it leaves its background see-through.

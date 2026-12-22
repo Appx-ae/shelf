@@ -55,6 +55,16 @@ function listFiles(id) {
 protocol.registerSchemesAsPrivileged([{ scheme: 'shelf', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 
 function send(channel, payload) { if (win && !win.isDestroyed()) win.webContents.send(channel, payload); }
+
+// A link sent from the browser that is already saved: bring Shelf forward and open the card that is there.
+function revealExisting(link) {
+  if (!link) return;
+  if (!win || win.isDestroyed()) { createWindow(); return win.webContents.once('did-finish-load', () => setTimeout(() => send('existing', link.id), 600)); }
+  if (win.isMinimized()) win.restore();
+  win.show(); win.focus();
+  if (process.platform === 'darwin') app.focus({ steal: true });
+  send('existing', link.id);
+}
 function pushState() { send('state', { links: store.links(), categories: store.categories() }); }
 
 // A link copied from a sign-in screen or a redirect points at the real page in its parameters
@@ -330,6 +340,7 @@ function startBridge() {
           const r = await addLink(url, note, obj(fetched), obj(page));
           if (!r.ok) return reply(400, r);
           if (category && !r.duplicate) store.update(r.link.id, { category, categoryLocked: true });
+          if (r.duplicate) revealExisting(r.link);
           reply(200, r);
         } catch (e) { reply(400, { ok: false, error: e.message }); }
       });
@@ -343,6 +354,7 @@ function startBridge() {
           const { url, note, category } = JSON.parse(body || '{}');
           const r = await addLink(url, note);
           if (r.ok && category && !r.duplicate) store.update(r.link.id, { category, categoryLocked: true });
+          if (r.ok && r.duplicate) revealExisting(r.link);
           reply(r.ok ? 200 : 400, r);
         } catch (e) { reply(400, { ok: false, error: e.message }); }
       });

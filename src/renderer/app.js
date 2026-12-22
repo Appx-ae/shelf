@@ -39,6 +39,16 @@ function toast(text) {
   clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+// Adding something that is already saved: say so, and open the card that is already there.
+function showExisting(link) {
+  toast('Already on your shelf. Here it is.');
+  if (!link || !links.find(x => x.id === link.id)) return;
+  if (!document.querySelector(`.card[data-id="${link.id}"]`)) { view = 'All'; filter = ''; $('#filterInput').value = ''; render(); }
+  const el = document.querySelector(`.card[data-id="${link.id}"]`);
+  if (el) { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('found'); void el.offsetWidth; el.classList.add('found'); }
+  openDetail(link.id);
+}
+
 function renderCats() {
   const counts = {};
   for (const l of links) counts[l.category] = (counts[l.category] || 0) + 1;
@@ -142,7 +152,7 @@ $('#addForm').addEventListener('submit', async (e) => {
   for (const p of (parts.length ? parts : [value])) {
     const r = await window.shelf.add(p);
     if (!r.ok) toast(r.error);
-    else if (r.duplicate) toast('Already on your shelf');
+    else if (r.duplicate) showExisting(r.link);
   }
 });
 
@@ -152,7 +162,8 @@ function fileResult(rs) {
   if (bad && !ok.length) return toast(bad.error);
   if (!ok.length) return;
   view = FILES_VIEW; enterNext = true; render();
-  toast(dup === ok.length ? 'Already on your shelf' : ok.length - dup > 1 ? `Saved ${ok.length - dup} files` : 'Saved. Shelf is reading it…');
+  if (dup === ok.length) return showExisting(ok[ok.length - 1].link);
+  toast(ok.length - dup > 1 ? `Saved ${ok.length - dup} files` : 'Saved. Shelf is reading it…');
 }
 $('#addFile').addEventListener('click', async () => fileResult(await window.shelf.pickFile()));
 document.addEventListener('dragstart', (e) => e.preventDefault());   // nothing inside the window is draggable; only files from outside
@@ -173,7 +184,7 @@ document.addEventListener('drop', async (e) => {
 document.addEventListener('paste', async (e) => {
   if (e.target.closest('input, textarea, dialog')) return;
   const text = e.clipboardData.getData('text');
-  if (/^(https?:\/\/|www\.)\S+$/i.test(text.trim())) { const r = await window.shelf.add(text.trim()); toast(r.ok ? (r.duplicate ? 'Already on your shelf' : 'Saved') : r.error); }
+  if (/^(https?:\/\/|www\.)\S+$/i.test(text.trim())) { const r = await window.shelf.add(text.trim()); if (r.ok && r.duplicate) showExisting(r.link); else toast(r.ok ? 'Saved' : r.error); }
 });
 
 $('#filterInput').addEventListener('input', (e) => { filter = e.target.value.trim(); renderGrid(); });
@@ -440,6 +451,7 @@ $('#syncBtn').addEventListener('click', async () => { if (!settings.hasGist && !
 
 window.shelf.onState((s) => { links = s.links; categories = s.categories; render(); });
 window.shelf.onSync(setSync);
+window.shelf.onExisting((id) => { const d = document.querySelector('dialog[open]'); if (d && d.id !== 'detail') d.close(); showExisting(links.find(x => x.id === id)); });
 
 // Updates: a quiet bar when a new version has downloaded, and a line in Settings.
 function setUpdate(u) {
